@@ -1,0 +1,33 @@
+name: update-hecm-index
+on:
+  schedule:
+    # FRED posts the weekly average on Monday. Run each weekday at 21:30 UTC (4:30 PM ET in winter, 5:30 PM ET in summer).
+    # The daily run also refreshes fetched_at, which the page uses as its "as of" date, and keeps the repo active
+    # (GitHub pauses scheduled workflows in a public repo after 60 days with no commits).
+    - cron: "30 21 * * 1-5"
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: update-hecm-index
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unit tests
+        run: python3 tests/test_fetch_index.py
+      - name: Fetch index
+        run: python3 fetch_index.py
+      - name: Commit if changed
+        run: |
+          git config user.name "armc-index-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add docs/hecm-index.json
+          git diff --cached --quiet || git commit -m "hecm index $(date -u +%Y-%m-%d)"
+          git push
