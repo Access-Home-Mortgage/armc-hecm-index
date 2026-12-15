@@ -23,7 +23,9 @@ def raises(fn):
 
 p = f.build_payload(CSV, NOW)
 check("latest row chosen", p["index"] == 4.58 and p["week_ending"] == "2026-11-27")
-check("keys exactly index, week_ending, source, fetched_at", sorted(p) == ["fetched_at", "index", "source", "week_ending"])
+check("keys: base four plus prior fields", sorted(p) == ["fetched_at", "index", "prior_index", "prior_week_ending", "source", "week_ending"])
+check("prior is the week before the latest", f.parse_prior(CSV, p["week_ending"]) == (p["prior_index"], p["prior_week_ending"]) and p["prior_week_ending"] < p["week_ending"])
+check("no prior row, no prior keys", sorted(f.build_payload("observation_date,WGS1YR\n2026-11-27,4.58\n", NOW)) == ["fetched_at", "index", "source", "week_ending"])
 check("fetched_at format", p["fetched_at"] == "2026-12-02T21:30:00Z")
 check("blank and '.' rows skipped", f.parse_latest(CSV + "2026-12-04,.\n2026-12-11,\n") == (4.58, "2026-11-27"))
 check("bad header rejected", raises(lambda: f.parse_latest("date,x\n2026-11-27,4.58\n")))

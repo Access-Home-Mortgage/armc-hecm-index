@@ -47,17 +47,37 @@ def parse_latest(text):
     return best
 
 
+def parse_prior(text, latest_week):
+    """Return (index_float, week_ending_iso) for the newest valid row before latest_week, or None."""
+    best = None
+    for r in csv.reader(io.StringIO(text)):
+        if len(r) != 2 or r[0].strip() >= latest_week:
+            continue
+        try:
+            date.fromisoformat(r[0].strip())
+            f = float(r[1].strip())
+        except ValueError:
+            continue
+        if best is None or r[0].strip() > best[1]:
+            best = (f, r[0].strip())
+    return best
+
+
 def build_payload(text, now):
     idx, wk = parse_latest(text)
     age = (now.date() - date.fromisoformat(wk)).days
     if age > MAX_WEEK_AGE_DAYS or age < 0:
         raise ValueError("latest week %s is %d days from today; not publishing" % (wk, age))
-    return {
+    payload = {
         "index": idx,
         "week_ending": wk,
         "source": SOURCE,
         "fetched_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
+    prior = parse_prior(text, wk)
+    if prior is not None:  # the page hides the rate if the weekly move is too large
+        payload["prior_index"], payload["prior_week_ending"] = prior
+    return payload
 
 
 def fetch(now, opener=urllib.request.urlopen):
