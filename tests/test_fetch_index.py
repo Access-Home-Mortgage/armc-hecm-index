@@ -40,7 +40,8 @@ class R(io.BytesIO):
     def __exit__(self, *a): pass
 check("fetch uses opener", f.fetch(NOW, opener=lambda req, timeout: R(CSV.encode())) == CSV)
 sample = json.loads((Path(__file__).resolve().parent.parent / "docs" / "hecm-index.json").read_text())
-check("committed sample json shape", sorted(sample) == ["fetched_at", "index", "source", "week_ending"])
+base = {"fetched_at", "index", "source", "week_ending"}
+check("committed sample json shape", set(sample) in (base, base | {"prior_index", "prior_week_ending"}))
 for text in (Path(f.__file__).read_text(),):
     check("no em dash in script", "\u2014" not in text)
 print("PASS: all fetch_index checks" if not bad else "FAILED %d" % bad)
