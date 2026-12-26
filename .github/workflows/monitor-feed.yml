@@ -1,0 +1,41 @@
+name: monitor-feed
+
+# Checks the published feed from outside, whichever job wrote it. Runs every evening, after the weekday updates.
+on:
+  schedule:
+    - cron: "37 23 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: monitor-feed
+
+jobs:
+  check:
+    if: github.repository == 'Access-Home-Mortgage/armc-hecm-index'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the published feed
+        id: check
+        run: |
+          status=0
+          python3 check_feed.py > report.md 2>&1 || status=$?
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          tee -a "$GITHUB_STEP_SUMMARY" < report.md
+      - name: Open, update or close the alert issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          STATUS: ${{ steps.check.outputs.status }}
+        run: scripts/alert.sh "$STATUS" report.md
+      - name: Fail the run when the feed needs attention
+        if: steps.check.outputs.status != '0'
+        run: exit 1
