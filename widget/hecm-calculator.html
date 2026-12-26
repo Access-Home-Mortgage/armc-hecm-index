@@ -71,15 +71,11 @@
     #armc-hecm-calc .disclaimer p, #armc-hecm-calc .foot p { margin: 0 0 0.65rem; }
     #armc-hecm-calc a { color: var(--focus); }
     #armc-hecm-calc .stale { border-left-color: var(--error); }
-    /* Hold the space the rate text will need, so the page does not jump when it arrives. */
-    #armc-hecm-calc .loading { min-height: 90rem; }
-    @media (min-width: 335px) { #armc-hecm-calc .loading { min-height: 81rem; } }
-    @media (min-width: 360px) { #armc-hecm-calc .loading { min-height: 76rem; } }
-    @media (min-width: 400px) { #armc-hecm-calc .loading { min-height: 67rem; } }
-    @media (min-width: 440px) { #armc-hecm-calc .loading { min-height: 61rem; } }
-    @media (min-width: 480px) { #armc-hecm-calc .loading { min-height: 56rem; } }
-    @media (min-width: 540px) { #armc-hecm-calc .loading { min-height: 50rem; } }
-    @media (min-width: 640px) { #armc-hecm-calc .loading { min-height: 44rem; } }
+    /* While loading, the disclosure lines hold placeholder text that is laid out but not shown or announced,
+       so the page does not jump when the rate arrives, whatever font the visitor has. */
+    #armc-hecm-calc .loading p:not(#apr-line):not(#rate-hud) { visibility: hidden; }
+    #armc-hecm-calc .loading .loading-text { position: absolute; }
+    #armc-hecm-calc .loading #apr-line::after { content: "Adjustable rate: 0.000% APR (interest portion)"; visibility: hidden; }
     #armc-hecm-calc .rate-card p:empty { display: none; }
     #armc-hecm-calc a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
     #armc-hecm-calc h2 {
@@ -108,7 +104,7 @@
     #armc-hecm-calc .eho img { flex: none; }</style>
  <div class="wrap" id="armc-hecm-calc"> <h2 class="calc-title">How much of your home's equity could you access?</h2>
  <p class="lede">Florida homeowners 62 and older: see today's adjustable HECM rate and estimated costs, then use the calculator below to see how much you may be able to receive.</p>
- <section class="card rate-card loading" id="rate-block" aria-label="Today's adjustable HECM rate"> <p class="apr-line" id="apr-line" role="status">Loading today's rate.</p>
+ <section class="card rate-card loading" id="rate-block" aria-label="Today's adjustable HECM rate"> <p class="apr-line" id="apr-line" role="status"><span class="loading-text">Loading today's rate.</span></p>
  <p id="rate-varies"></p>
  <p id="rate-mip"></p>
  <p id="rate-max"></p>
@@ -334,10 +330,13 @@ and by calling the HUD locator at <a href="tel:8005694287">(800) 569-4287</a>. W
       }
       if (block) block.classList.remove("loading", "stale");
       setText("apr-line", "Adjustable rate: " + fmtPct(apr) + "% APR (interest portion)");
+      setLines({ maxApr: fmtPct(maxApr), index: CONFIG.INDEX, weekEnding: CONFIG.INDEX_WEEK_ENDING, asOf: CONFIG.AS_OF });
+    }
+    function setLines(v) {
       setText("rate-varies", "Variable rate. The rate can change monthly. The rate shown could change or not be available at commitment or closing. After closing, the rate changes monthly based on the index available 30 days before each change date. It can never go above the starting rate plus " + CONFIG.CAP_POINTS + " percentage points.");
       setText("rate-mip", "The APR (interest portion) includes only interest and no other costs. The FHA annual mortgage insurance premium is a separate " + CONFIG.MIP_ANNUAL.toFixed(2) + "% APR on the loan balance.");
-      setText("rate-max", "Maximum APR over the life of the loan: " + fmtPct(maxApr) + "%.");
-      setText("rate-basis", "Based on the 1-year Treasury (CMT) weekly average of " + CONFIG.INDEX + "% (Federal Reserve H.15, week ending " + CONFIG.INDEX_WEEK_ENDING + ") plus a " + CONFIG.MARGIN + "% margin, rounded to the nearest 1/8%. As of " + CONFIG.AS_OF + ".");
+      setText("rate-max", "Maximum APR over the life of the loan: " + v.maxApr + "%.");
+      setText("rate-basis", "Based on the 1-year Treasury (CMT) weekly average of " + v.index + "% (Federal Reserve H.15, week ending " + v.weekEnding + ") plus a " + CONFIG.MARGIN + "% margin, rounded to the nearest 1/8%. As of " + v.asOf + ".");
       setText("rate-margin-source", "Based on a monthly adjustable HECM with a " + CONFIG.MARGIN + "% margin and a " + CONFIG.CAP_POINTS + "% lifetime cap from a wholesale lender rate sheet dated " + CONFIG.MARGIN_SHEET_DATE + ". Margins vary by lender and product.");
       setText("rate-costs", costCopy());
     }
@@ -347,6 +346,9 @@ and by calling the HUD locator at <a href="tel:8005694287">(800) 569-4287</a>. W
       }
     }
     setText("last-updated", "loading");
+    // Blank digits: \u2007 is a space exactly as wide as a number.
+    var blank = function (pattern) { return pattern.replace(/0/g, "\u2007"); };
+    setLines({ maxApr: blank("00.000"), index: blank("0.00"), weekEnding: blank("00000000 00, 0000"), asOf: blank("00000000 00, 0000") });
     pushEvent("calculator_viewed");
     var ready = loadIndex();
     if (window.parent !== window) {

@@ -126,6 +126,8 @@ test("a reply that never comes times out and hides the rate", async ({ page }) =
   await open(page, () => {});
   await expect(page.locator("#apr-line")).toHaveText("Loading today's rate.");
   await expect(page.locator("#rate-block")).not.toHaveClass(/stale/);
+  await expect(page.locator("#rate-basis")).toBeHidden();
+  expect(await page.locator("#rate-block").innerText()).not.toContain("%");
   await expect(page.locator("#apr-line")).toHaveText(UNAVAILABLE, { timeout: 15000 });
 });
 
@@ -140,19 +142,21 @@ for (const [name, feed] of Object.entries({ "rate shown": GOOD, "rate hidden": {
   });
 }
 
-for (const width of [320, 375, 480, 768, 1280]) {
-  test(`${width}px: no sideways scroll and no jump when the rate arrives`, async ({ page }) => {
+// Two fonts of very different widths, so the result does not depend on the machine.
+for (const font of ["sans-serif", "monospace"]) for (const width of [320, 375, 480, 768, 1280]) {
+  test(`${width}px, ${font}: no sideways scroll and no jump when the rate arrives`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     let release;
     const held = new Promise((r) => { release = r; });
     await open(page, async (route) => { await held; await json(GOOD)(route); });
+    await page.addStyleTag({ content: `#armc-hecm-calc { font-family: ${font} !important; }` });
     const top = () => page.locator("#jumbo-line").evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
     const before = await top();
     release();
     await settled(page);
     const shift = (await top()) - before;
-    console.log(`${width}px: content below the rate moved ${Math.round(shift)}px`);
-    expect(Math.abs(shift)).toBeLessThan(60);
+    console.log(`${width}px, ${font}: content below the rate moved ${Math.round(shift)}px`);
+    expect(Math.abs(shift)).toBeLessThanOrEqual(30);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }
