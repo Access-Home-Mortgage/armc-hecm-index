@@ -1,0 +1,28 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  feed:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Standard library only, so there is nothing to install. No linter is configured.
+      # The test file is a script that exits on import, so "unittest discover" cannot load it.
+      - name: Run every test file
+        run: |
+          status=0
+          for test in tests/test_*.py; do
+            echo "== $test"
+            python3 "$test" || status=1
+          done
+          exit "$status"
