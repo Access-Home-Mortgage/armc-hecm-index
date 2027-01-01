@@ -1,0 +1,36 @@
+name: update-hecm-index
+
+# Backup for the external job that commits at 5:30 PM Eastern on weekdays.
+# It does nothing when that job already refreshed the feed today.
+on:
+  schedule:
+    - cron: "50 22 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-hecm-index
+
+jobs:
+  update:
+    if: github.repository == 'Access-Home-Mortgage/armc-hecm-index' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - name: Refresh the feed if today's update is missing
+        run: python3 fetch_index.py --if-needed
+      - name: Commit the feed
+        run: |
+          if git diff --quiet -- docs/hecm-index.json; then
+            echo "No change to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "hecm index update" -- docs/hecm-index.json
+          git push origin HEAD:main

@@ -1,0 +1,375 @@
+<style>html, body {
+      margin: 0;
+      padding: 0;
+      background: #f7f4ee;
+    }
+    #armc-hecm-calc {
+      --navy: #1a2744;
+      --navy-ink: #10182b;
+      --gold: #8a6d1f;
+      --gold-line: #c4a35a;
+      --paper: #f7f4ee;
+      --card: #ffffff;
+      --ink: #1c1c1c;
+      --muted: #3f4654;
+      --line: #d5d0c6;
+      --focus: #1a4f8b;
+      --error: #8b1e1e;
+      --ok: #1e4d32;
+      --type: 1.125rem;
+      --qh: 340px;
+      --qhd: 310px;
+      box-sizing: border-box;
+      max-width: 44rem;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 2.5rem;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Source Sans 3", "Segoe UI", Calibri, Arial, sans-serif;
+      font-size: var(--type);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    #armc-hecm-calc *, #armc-hecm-calc *::before, #armc-hecm-calc *::after { box-sizing: border-box; }
+    #armc-hecm-calc h1, #armc-hecm-calc .calc-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 600;
+      font-size: clamp(1.6rem, 4vw, 2.05rem);
+      line-height: 1.25;
+      color: var(--navy);
+      margin: 0 0 0.5rem;
+    }
+    #armc-hecm-calc .lede { color: var(--muted); margin: 0 0 1.25rem; }
+    #armc-hecm-calc .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 1.15rem 1.15rem 1.25rem;
+      margin: 0 0 1.25rem;
+    }
+    #armc-hecm-calc .rate-card { border-left: 4px solid var(--gold-line); }
+    #armc-hecm-calc .apr-line {
+      font-size: clamp(1.45rem, 3.5vw, 1.85rem);
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0 0 0.75rem;
+      letter-spacing: -0.01em;
+    }
+    #armc-hecm-calc .rate-card p { margin: 0 0 0.7rem; }
+    #armc-hecm-calc .rate-card p:last-child { margin-bottom: 0; }
+    #armc-hecm-calc .jumbo {
+      background: #f3efe6;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 0.9rem 1rem;
+      margin: 0 0 1.25rem;
+    }
+    #armc-hecm-calc .disclaimer, #armc-hecm-calc .foot {
+      font-size: 1rem;
+      color: var(--muted);
+    }
+    #armc-hecm-calc .disclaimer p, #armc-hecm-calc .foot p { margin: 0 0 0.65rem; }
+    #armc-hecm-calc a { color: var(--focus); }
+    #armc-hecm-calc .stale { border-left-color: var(--error); }
+    /* While loading, the disclosure lines hold placeholder text that is laid out but not shown or announced,
+       so the page does not jump when the rate arrives, whatever font the visitor has. */
+    #armc-hecm-calc .loading p:not(#apr-line):not(#rate-hud) { visibility: hidden; }
+    #armc-hecm-calc .loading .loading-text { position: absolute; }
+    #armc-hecm-calc .loading #apr-line::after { content: "Adjustable rate: 0.000% APR (interest portion)"; visibility: hidden; }
+    #armc-hecm-calc .rate-card p:empty { display: none; }
+    #armc-hecm-calc a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    #armc-hecm-calc h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.35rem;
+      color: var(--navy);
+      margin: 0 0 0.5rem;
+    }
+    #armc-hecm-calc .lead { color: var(--muted); margin: 0 0 0.75rem; }
+    #armc-hecm-calc iframe {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: var(--qh, 340px);
+      border: 0;
+    }
+    @media (min-width: 768px) {
+      #armc-hecm-calc iframe { height: var(--qhd, 310px); }
+    }
+    #armc-hecm-calc .eho {
+      display: flex;
+      gap: 0.55rem;
+      align-items: center;
+      margin-top: 0.75rem;
+    }
+    #armc-hecm-calc .eho img { flex: none; }</style>
+ <div class="wrap" id="armc-hecm-calc"> <h2 class="calc-title">How much of your home's equity could you access?</h2>
+ <p class="lede">Florida homeowners 62 and older: see today's adjustable HECM rate and estimated costs, then use the calculator below to see how much you may be able to receive.</p>
+ <section class="card rate-card loading" id="rate-block" aria-label="Today's adjustable HECM rate"> <p class="apr-line" id="apr-line" role="status"><span class="loading-text">Loading today's rate.</span></p>
+ <p id="rate-varies"></p>
+ <p id="rate-mip"></p>
+ <p id="rate-max"></p>
+ <p id="rate-basis"></p>
+ <p id="rate-margin-source"></p>
+ <p id="rate-costs"></p>
+ <p id="rate-hud">These materials are not from HUD or FHA and were not approved by any government agency.</p>
+</section>
+ <p class="jumbo" id="jumbo-line">For a proprietary or jumbo loan, call <a href="tel:8008067126">800-806-7126</a>
+for a quote. We do not publish a rate for those loans here.</p>
+ <section class="quantum-block" aria-label="Estimate calculator"> <h2>See how much you may be able to receive</h2>
+ <p class="lead">Enter the age of the youngest borrower, your state, your home's value and what you owe.</p>
+ <iframe src="https://app.quantumreverse.com/74aef11b-cce9-440e-bae0-bc58089246ae?type=htmlForm" title="Reverse mortgage estimate calculator" loading="lazy"></iframe>
+</section>
+ <section class="card disclaimer" aria-label="Important information"> <p>Results come from a third-party calculator and depend on age of the youngest borrower, home value, liens and current rates.</p>
+ <p>Estimate only. This is not an offer, approval or commitment. Your actual amount depends on your home's appraised value, your age, current program limits and interest rates, loan costs and what you owe, and may be lower. A reverse mortgage is a loan: interest and fees are added to your balance, so what you owe grows over time. You must keep paying property taxes, homeowners insurance and upkeep, or the loan can become due. HUD-approved counseling is required for a HECM. These materials are not from HUD or FHA and were not approved by any government agency. Access Reverse Mortgage Corporation, NMLS #4566.</p>
+ <p>A list of HUD-approved counseling agencies is available from the <a href="https://www.hud.gov/program_offices/housing/sfh/hecm/hecmhome" rel="noopener noreferrer">HUD HECM page</a>
+and by calling the HUD locator at <a href="tel:8005694287">(800) 569-4287</a>. We do not steer you to any one agency.</p>
+ <p>Last updated: <span id="last-updated"></span>.</p>
+</section>
+ <div class="foot"> <p>Access Reverse Mortgage Corporation | NMLS #4566 | Licensed in FL, OR, WA | 1201 6th Ave W Suite 425, Bradenton, FL 34205 | <a href="tel:8008067126">800-806-7126</a>| <a href="https://www.nmlsconsumeraccess.org/EntityDetails.aspx/COMPANY/4566" rel="noopener noreferrer">NMLS Consumer Access</a>
+</p>
+ <div class="eho"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABmCAAAAAARqsv5AAACGElEQVR42u1a25bDIAhkOPn/X559SGPUeAG1e7Zd89CcRBkYBLQaUFwXxCmgXnyBU4I+eBERFwkdwHeRsDNIUbmcAZqP0wxKeFzIAOaXQwzqSFzCAENNZgY9DM4xAGTSAJ2SNtigs/i9bo0x8BQEDjBwVU24GTiLcp2EOvFJJ4kiA7SthIeE+vHFReLJwGSfnYQO4TtIZAwc7jV21VF8K4mYAbx5ahHQCXwTicDAD28T0zn8PomTwSi8wTadxu+QACfhe8sOXYDfLLEL4NsksAa/MR/04GEeY9hnNL/59ZE4VsGfkjAwGMcvCqu8+doKtoL56+DoYteYE1/govH/Lp/CAJMUd6JtBVvBVvA/psyPnw+2gr8YRdgu2gq2gq3g1xWAX+MiAIBcx2LhB3GBvd/i+YhY4D5cO7LZHczcVvJh1gnMRCRq1/aQlI94KCJE/Jj+nWdxwkFoIVz7+bw/hYgkWXFRQZzpIgmFpdPjawsEvPauI4yb47wcFu6shCkRxQQTmbTTOdAhcIIlj838fAxewifr+PSCmQYG1xDIj6ii/m/P5EcUQdJ7MD9puELnSoHzjjgsXqYfyXheIQ1hkD9BrwYKH2dvcWgGmDzRwFqmMHm2LMuSHWYtxqfrS4pCmEW0KkvH4GtIIdVbuZi/Oao2PrKAQ+tWlbwUN72Loq+IvgKeaUmppq0UXGbIorisV+odaoXQlKQ/EHbE1iqsLZIAAAAASUVORK5CYII=" width="48" height="51" alt="Equal Housing Opportunity logo (official HUD artwork)" loading="lazy"/> <p style="margin:0">Equal Housing Opportunity.</p>
+</div>
+</div>
+</div>
+ <script>
+
+
+  (function () {
+    // The index is no longer typed in by hand. It is read from a public JSON file that a weekday job refreshes
+    // from the Federal Reserve H.15 1-year CMT weekly average (FRED series WGS1YR). See README.md in Access-Home-Mortgage/armc-hecm-index.
+    // The rate stays hidden until the file loads. It also stays hidden if the fetch fails twice, the file is bad,
+    // or the H.15 week it reports ended more than WEEK_STALE_DAYS (14) days ago.
+    var CONFIG = {
+      INDEX_URL: "https://raw.githubusercontent.com/Access-Home-Mortgage/armc-hecm-index/main/docs/hecm-index.json",
+      FETCH_TIMEOUT_MS: 5000,
+      FETCH_ATTEMPTS: 2,
+      FETCH_RETRY_MS: 1000,
+      WEEK_STALE_DAYS: 14,
+      INDEX: null,
+      INDEX_WEEK_ENDING: "",
+      AS_OF: "",
+      AS_OF_ISO: "",
+      MARGIN: 1.75,
+      // Date of the wholesale lender rate sheet that supports MARGIN (Cody condition 1). Update both together.
+      MARGIN_SHEET_DATE: "December 8, 2026",
+      CAP_POINTS: 5,
+      MIP_ANNUAL: 0.50,
+      // Sanity band for the index (percent). Outside it, the rate is not shown.
+      INDEX_MIN: 0.5,
+      INDEX_MAX: 10,
+      // PROPOSED limit, not set by Cody: largest week-over-week move (points) the page will show.
+      MAX_WEEKLY_MOVE: 0.5,
+      // HUD HECM maximum claim amount by calendar year (2026: Mortgagee Letter 2025-22; 2027: FHA INFO 2026-29).
+      // Add the next year each December when HUD announces it. Until then the newest year here is used.
+      MCA_BY_YEAR: { 2026: 1249125, 2027: 1283100 },
+      ORIGINATION_CAP: 6000,
+      OTHER_LOW: 6000,
+      OTHER_HIGH: 12000,
+      PHONE: "800-806-7126",
+      THANK_YOU: "/thank-you-calculator"
+    };
+    function roundToEighth(x) {
+      return Math.round(x * 8) / 8;
+    }
+    function fmtPct(x) {
+      var n = Math.round(x * 1000) / 1000;
+      var w = Math.floor(n);
+      var frac = Math.round((n - w) * 1000);
+      var fracStr = String(frac);
+      while (fracStr.length < 3) fracStr = "0" + fracStr;
+      return String(w) + "." + fracStr;
+    }
+    function fmtMoney(n) {
+      return "$" + Math.round(n).toLocaleString("en-US");
+    }
+    function isFloridaZip(z) {
+      if (!/^\d{5}$/.test(z)) return false;
+      var n = Number(z);
+      return n >= 32000 && n <= 34999;
+    }
+    function originationFee(mca) {
+      var raw = Math.max(2500, 0.02 * Math.min(mca, 200000) + 0.01 * Math.max(0, mca - 200000));
+      return Math.min(CONFIG.ORIGINATION_CAP, raw);
+    }
+    function todayET() {
+      var parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/New_York",
+        year: "numeric", month: "2-digit", day: "2-digit"
+      }).formatToParts(new Date());
+      var map = {};
+      parts.forEach(function (p) { map[p.type] = p.value; });
+      return new Date(Date.UTC(Number(map.year), Number(map.month) - 1, Number(map.day)));
+    }
+    function parseISODate(iso) {
+      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+      if (!m) return null;
+      var d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+      return d.toISOString().slice(0, 10) === iso ? d : null;
+    }
+    function currentMca() {
+      var year = todayET().getUTCFullYear();
+      var years = Object.keys(CONFIG.MCA_BY_YEAR).map(Number).sort();
+      var use = years[0];
+      years.forEach(function (y) { if (y <= year) use = y; });
+      return CONFIG.MCA_BY_YEAR[use];
+    }
+    // loadState: "loading" until the fetch settles, then "ok" or "failed".
+    var loadState = "loading";
+    function isStale() {
+      if (typeof CONFIG.INDEX !== "number" || !isFinite(CONFIG.INDEX)) return true;
+      var wk = parseISODate(CONFIG.WEEK_ENDING_ISO);
+      if (!wk) return true;
+      return (todayET() - wk) / 86400000 > CONFIG.WEEK_STALE_DAYS;
+    }
+    var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    function longDate(iso) {
+      var d = parseISODate(iso);
+      return MONTHS[d.getUTCMonth()] + " " + d.getUTCDate() + ", " + d.getUTCFullYear();
+    }
+    var rate = NaN;
+    var apr = NaN;
+    var maxApr = NaN;
+    function recompute() {
+      rate = roundToEighth(CONFIG.INDEX + CONFIG.MARGIN);
+      apr = rate;
+      maxApr = roundToEighth(rate + CONFIG.CAP_POINTS);
+    }
+    // Returns true when the payload is usable and has been applied to CONFIG.
+    function applyIndexPayload(j) {
+      if (!j || typeof j !== "object") return false;
+      var idx = j.index;
+      if (typeof idx !== "number" || !isFinite(idx) || idx < CONFIG.INDEX_MIN || idx > CONFIG.INDEX_MAX) return false;
+      // A missing prior week, or a move larger than MAX_WEEKLY_MOVE, hides the rate.
+      var pi = j.prior_index;
+      if (typeof pi !== "number" || !isFinite(pi) || Math.abs(idx - pi) > CONFIG.MAX_WEEKLY_MOVE + 1e-9) return false;
+      var wk = parseISODate(String(j.week_ending || ""));
+      var fa = /^(\d{4}-\d{2}-\d{2})/.exec(String(j.fetched_at || ""));
+      var fetched = fa ? parseISODate(fa[1]) : null;
+      if (!wk || !fetched) return false;
+      var asOfIso = fa[1];
+      var ts = new Date(String(j.fetched_at));
+      if (!isNaN(ts.getTime())) {
+        var ep = {};
+        new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" })
+          .formatToParts(ts).forEach(function (p) { ep[p.type] = p.value; });
+        if (ep.year && ep.month && ep.day) asOfIso = ep.year + "-" + ep.month + "-" + ep.day;
+      }
+      // Dates in the future, or a week that ended after it was fetched, mean the file is wrong.
+      var asOf = parseISODate(asOfIso);
+      if (!asOf || asOf > todayET() || wk > asOf) return false;
+      CONFIG.INDEX = idx;
+      CONFIG.WEEK_ENDING_ISO = j.week_ending;
+      CONFIG.INDEX_WEEK_ENDING = longDate(j.week_ending);
+      CONFIG.AS_OF_ISO = asOfIso;
+      CONFIG.AS_OF = longDate(asOfIso);
+      recompute();
+      return true;
+    }
+    function clearIndex() {
+      CONFIG.INDEX = null;
+      CONFIG.INDEX_WEEK_ENDING = "";
+      CONFIG.AS_OF = "";
+      CONFIG.AS_OF_ISO = "";
+      CONFIG.WEEK_ENDING_ISO = "";
+      rate = apr = maxApr = NaN;
+    }
+    function loadIndex() {
+      var done = function (ok) {
+        loadState = ok ? "ok" : "failed";
+        if (!ok) clearIndex();
+        setText("last-updated", ok ? CONFIG.AS_OF : "not available right now");
+        renderRate();
+      };
+      if (typeof fetch !== "function") { done(false); return Promise.resolve(false); }
+      return fetchIndex(CONFIG.FETCH_ATTEMPTS)
+        .then(function (j) { var ok = applyIndexPayload(j); done(ok); return ok; })
+        .catch(function () { done(false); return false; });
+    }
+    function fetchIndex(attemptsLeft) {
+      var ctl = (typeof AbortController === "function") ? new AbortController() : null;
+      var timer = ctl ? setTimeout(function () { ctl.abort(); }, CONFIG.FETCH_TIMEOUT_MS) : null;
+      return fetch(CONFIG.INDEX_URL, { cache: "no-store", credentials: "omit", signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+        .then(function (j) { clearTimeout(timer); return j; }, function (err) {
+          clearTimeout(timer);
+          if (attemptsLeft <= 1) throw err;
+          return new Promise(function (resolve) { setTimeout(resolve, CONFIG.FETCH_RETRY_MS); })
+            .then(function () { return fetchIndex(attemptsLeft - 1); });
+        });
+    }
+    function setText(id, text) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
+    function costCopy() {
+      var mca = currentMca();
+      var maxUpfrontMip = (mca * 0.02).toLocaleString("en-US", { style: "currency", currency: "USD" }).replace(/\.00$/, "");
+      return "Estimated costs to open the loan include FHA upfront mortgage insurance of 2% of your home value (for homes worth more than " + fmtMoney(mca) + ", the most it can be is " + maxUpfrontMip + "), an origination fee of up to $6,000, and other closing costs we estimate at $6,000 to $12,000, usually added to your loan balance. A monthly servicing fee may apply.";
+    }
+    var RATE_IDS = ["apr-line", "rate-varies", "rate-mip", "rate-max", "rate-basis", "rate-margin-source", "rate-costs"];
+    function hideRate(msg) {
+      var block = document.getElementById("rate-block");
+      if (block) { block.classList.remove("loading"); block.classList.add("stale"); }
+      RATE_IDS.forEach(function (id) { setText(id, ""); });
+      var line = document.getElementById("apr-line");
+      if (!line) return;
+      var link = document.createElement("a");
+      link.href = "tel:" + CONFIG.PHONE.replace(/-/g, "");
+      link.textContent = CONFIG.PHONE;
+      line.textContent = msg + " Please call ";
+      line.appendChild(link);
+      line.appendChild(document.createTextNode("."));
+    }
+    function renderRate() {
+      var block = document.getElementById("rate-block");
+      if (loadState === "failed") { hideRate("Today's rate is not available right now."); return; }
+      if (isStale()) { hideRate("Today's rate is being updated."); return; }
+      // The rate is never shown unless every line of the disclosure block can be shown with it.
+      for (var i = 0; i < RATE_IDS.length; i++) {
+        if (!document.getElementById(RATE_IDS[i])) { hideRate("Today's rate is not available right now."); return; }
+      }
+      if (block) block.classList.remove("loading", "stale");
+      setText("apr-line", "Adjustable rate: " + fmtPct(apr) + "% APR (interest portion)");
+      setLines({ maxApr: fmtPct(maxApr), index: CONFIG.INDEX, weekEnding: CONFIG.INDEX_WEEK_ENDING, asOf: CONFIG.AS_OF });
+    }
+    function setLines(v) {
+      setText("rate-varies", "Variable rate. The rate can change monthly. The rate shown could change or not be available at commitment or closing. After closing, the rate changes monthly based on the index available 30 days before each change date. It can never go above the starting rate plus " + CONFIG.CAP_POINTS + " percentage points.");
+      setText("rate-mip", "The APR (interest portion) includes only interest and no other costs. The FHA annual mortgage insurance premium is a separate " + CONFIG.MIP_ANNUAL.toFixed(2) + "% APR on the loan balance.");
+      setText("rate-max", "Maximum APR over the life of the loan: " + v.maxApr + "%.");
+      setText("rate-basis", "Based on the 1-year Treasury (CMT) weekly average of " + v.index + "% (Federal Reserve H.15, week ending " + v.weekEnding + ") plus a " + CONFIG.MARGIN + "% margin, rounded to the nearest 1/8%. As of " + v.asOf + ".");
+      setText("rate-margin-source", "Based on a monthly adjustable HECM with a " + CONFIG.MARGIN + "% margin and a " + CONFIG.CAP_POINTS + "% lifetime cap from a wholesale lender rate sheet dated " + CONFIG.MARGIN_SHEET_DATE + ". Margins vary by lender and product.");
+      setText("rate-costs", costCopy());
+    }
+    function pushEvent(name, detail) {
+      if (window.dataLayer && Array.isArray(window.dataLayer)) {
+        window.dataLayer.push({ event: name, detail: detail || {} });
+      }
+    }
+    setText("last-updated", "loading");
+    // Blank digits: \u2007 is a space exactly as wide as a number.
+    var blank = function (pattern) { return pattern.replace(/0/g, "\u2007"); };
+    setLines({ maxApr: blank("00.000"), index: blank("0.00"), weekEnding: blank("00000000 00, 0000"), asOf: blank("00000000 00, 0000") });
+    pushEvent("calculator_viewed");
+    var ready = loadIndex();
+    if (window.parent !== window) {
+      var sendHeight = function () {
+        var h = document.documentElement.scrollHeight;
+        window.parent.postMessage({ type: "armc-calc-height", height: h }, "*");
+      };
+      sendHeight();
+      if (window.ResizeObserver) new ResizeObserver(sendHeight).observe(document.body);
+    }
+    // Expose helpers for the adversarial test page.
+    window.ARMC_CALC = {
+      CONFIG: CONFIG,
+      roundToEighth: roundToEighth,
+      originationFee: originationFee,
+      currentMca: currentMca,
+      isFloridaZip: isFloridaZip,
+      ready: ready,
+      loadIndex: loadIndex,
+      state: function () { return { rate: rate, apr: apr, maxApr: maxApr }; },
+      isStale: isStale
+    };
+  })();
+                </script>
