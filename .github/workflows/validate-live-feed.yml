@@ -1,0 +1,33 @@
+name: validate-live-feed
+
+# Read-only: downloads the public FRED CSV, parses it with fetch_index.py and writes the result to a
+# temporary folder. It never changes docs/hecm-index.json and needs no secrets.
+on:
+  schedule:
+    - cron: "17 13 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths: [.github/workflows/validate-live-feed.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch and parse the live data without publishing it
+        run: |
+          python3 - <<'PY'
+          import os, pathlib, sys
+          sys.path.insert(0, os.getcwd())
+          import fetch_index
+          fetch_index.OUT = pathlib.Path(os.environ["RUNNER_TEMP"]) / "hecm-index.json"
+          sys.exit(fetch_index.main())
+          PY
+      - name: Confirm the published file was not touched
+        run: git diff --exit-code -- docs/hecm-index.json
